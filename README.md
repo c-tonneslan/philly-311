@@ -1,5 +1,7 @@
 # philly-311
 
+[![CI](https://github.com/c-tonneslan/philly-311/actions/workflows/ci.yml/badge.svg)](https://github.com/c-tonneslan/philly-311/actions/workflows/ci.yml)
+
 **How fast does Philadelphia close 311 requests, and does it depend on where you live?**
 
 A SQL-first analysis of 1.6 million Philadelphia 311 records (2023–2025), published as a static dashboard.
