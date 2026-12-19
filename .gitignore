@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+data/raw/
+data/*.duckdb
+data/*.duckdb.wal
+node_modules/
+dashboard/dist/
+dashboard/src/.observablehq/cache/
+.DS_Store

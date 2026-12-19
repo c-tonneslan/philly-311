@@ -1,0 +1,2 @@
+total_requests,info_requests,instant_closes,service_requests,open_service_requests,pct_open,median_days,p90_days,request_types,pct_geocoded,snapshot_date,min_followup_days,first_request_date,last_request_date
+1603331,908191,6739,688401,47833,0.06948421051102482,17.10099537037037,,55,0.9922908304897872,2026-12-16,350,2023-01-01,2025-12-31

@@ -1,0 +1,145 @@
+service_name,month_num,month_name,avg_requests,seasonal_index
+Abandoned Vehicle,1,Jan,2322.6666666666665,91.0
+Abandoned Vehicle,2,Feb,2453.0,96.0
+Abandoned Vehicle,3,Mar,2932.0,114.0
+Abandoned Vehicle,4,Apr,2957.6666666666665,115.0
+Abandoned Vehicle,5,May,3027.6666666666665,118.0
+Abandoned Vehicle,6,Jun,2671.6666666666665,104.0
+Abandoned Vehicle,7,Jul,2721.3333333333335,106.0
+Abandoned Vehicle,8,Aug,2837.6666666666665,111.0
+Abandoned Vehicle,9,Sep,2608.0,102.0
+Abandoned Vehicle,10,Oct,2501.6666666666665,97.0
+Abandoned Vehicle,11,Nov,1986.6666666666667,77.0
+Abandoned Vehicle,12,Dec,1776.3333333333333,69.0
+Construction Complaints,1,Jan,498.3333333333333,89.0
+Construction Complaints,2,Feb,484.6666666666667,87.0
+Construction Complaints,3,Mar,612.6666666666666,110.0
+Construction Complaints,4,Apr,605.6666666666666,109.0
+Construction Complaints,5,May,662.3333333333334,119.0
+Construction Complaints,6,Jun,623.0,112.0
+Construction Complaints,7,Jul,567.0,102.0
+Construction Complaints,8,Aug,593.3333333333334,106.0
+Construction Complaints,9,Sep,580.0,104.0
+Construction Complaints,10,Oct,584.3333333333334,105.0
+Construction Complaints,11,Nov,459.6666666666667,82.0
+Construction Complaints,12,Dec,419.0,75.0
+Graffiti Removal,1,Jan,1113.3333333333333,113.0
+Graffiti Removal,2,Feb,1054.6666666666667,107.0
+Graffiti Removal,3,Mar,1228.0,124.0
+Graffiti Removal,4,Apr,1146.6666666666667,116.0
+Graffiti Removal,5,May,1025.0,104.0
+Graffiti Removal,6,Jun,891.3333333333334,90.0
+Graffiti Removal,7,Jul,1055.3333333333333,107.0
+Graffiti Removal,8,Aug,959.0,97.0
+Graffiti Removal,9,Sep,969.3333333333334,98.0
+Graffiti Removal,10,Oct,842.0,85.0
+Graffiti Removal,11,Nov,827.3333333333334,84.0
+Graffiti Removal,12,Dec,728.0,74.0
+Illegal Dumping,1,Jan,1521.6666666666667,81.0
+Illegal Dumping,2,Feb,1453.0,78.0
+Illegal Dumping,3,Mar,1745.0,93.0
+Illegal Dumping,4,Apr,1739.6666666666667,93.0
+Illegal Dumping,5,May,1899.3333333333333,102.0
+Illegal Dumping,6,Jun,2017.3333333333333,108.0
+Illegal Dumping,7,Jul,2859.6666666666665,153.0
+Illegal Dumping,8,Aug,2438.3333333333335,130.0
+Illegal Dumping,9,Sep,1929.0,103.0
+Illegal Dumping,10,Oct,1975.0,106.0
+Illegal Dumping,11,Nov,1499.3333333333333,80.0
+Illegal Dumping,12,Dec,1368.3333333333333,73.0
+License Complaint,1,Jan,329.6666666666667,71.0
+License Complaint,2,Feb,323.3333333333333,70.0
+License Complaint,3,Mar,483.0,105.0
+License Complaint,4,Apr,568.6666666666666,123.0
+License Complaint,5,May,589.6666666666666,128.0
+License Complaint,6,Jun,531.3333333333334,115.0
+License Complaint,7,Jul,483.6666666666667,105.0
+License Complaint,8,Aug,519.0,112.0
+License Complaint,9,Sep,507.3333333333333,110.0
+License Complaint,10,Oct,501.6666666666667,109.0
+License Complaint,11,Nov,364.0,79.0
+License Complaint,12,Dec,342.3333333333333,74.0
+Maintenance Complaint,1,Jan,1872.6666666666667,67.0
+Maintenance Complaint,2,Feb,1708.3333333333333,61.0
+Maintenance Complaint,3,Mar,2214.3333333333335,79.0
+Maintenance Complaint,4,Apr,2584.3333333333335,92.0
+Maintenance Complaint,5,May,3732.3333333333335,133.0
+Maintenance Complaint,6,Jun,3813.0,136.0
+Maintenance Complaint,7,Jul,4275.666666666667,153.0
+Maintenance Complaint,8,Aug,4409.0,157.0
+Maintenance Complaint,9,Sep,3089.3333333333335,110.0
+Maintenance Complaint,10,Oct,2399.3333333333335,86.0
+Maintenance Complaint,11,Nov,1747.6666666666667,62.0
+Maintenance Complaint,12,Dec,1756.6666666666667,63.0
+Other (Streets),1,Jan,437.0,79.0
+Other (Streets),2,Feb,431.3333333333333,78.0
+Other (Streets),3,Mar,522.0,94.0
+Other (Streets),4,Apr,588.6666666666666,106.0
+Other (Streets),5,May,644.6666666666666,116.0
+Other (Streets),6,Jun,603.0,109.0
+Other (Streets),7,Jul,617.0,111.0
+Other (Streets),8,Aug,649.6666666666666,117.0
+Other (Streets),9,Sep,617.0,111.0
+Other (Streets),10,Oct,586.0,106.0
+Other (Streets),11,Nov,457.6666666666667,83.0
+Other (Streets),12,Dec,487.0,88.0
+Rubbish/Recyclable Material Collection,1,Jan,2695.3333333333335,108.0
+Rubbish/Recyclable Material Collection,2,Feb,1748.0,70.0
+Rubbish/Recyclable Material Collection,3,Mar,2049.0,82.0
+Rubbish/Recyclable Material Collection,4,Apr,2281.6666666666665,91.0
+Rubbish/Recyclable Material Collection,5,May,2278.3333333333335,91.0
+Rubbish/Recyclable Material Collection,6,Jun,2506.3333333333335,100.0
+Rubbish/Recyclable Material Collection,7,Jul,5079.333333333333,203.0
+Rubbish/Recyclable Material Collection,8,Aug,3085.3333333333335,123.0
+Rubbish/Recyclable Material Collection,9,Sep,2315.0,92.0
+Rubbish/Recyclable Material Collection,10,Oct,2020.3333333333333,81.0
+Rubbish/Recyclable Material Collection,11,Nov,1721.6666666666667,69.0
+Rubbish/Recyclable Material Collection,12,Dec,2253.3333333333335,90.0
+Sanitation Violation,1,Jan,519.3333333333334,82.0
+Sanitation Violation,2,Feb,490.3333333333333,78.0
+Sanitation Violation,3,Mar,648.6666666666666,103.0
+Sanitation Violation,4,Apr,641.0,102.0
+Sanitation Violation,5,May,689.3333333333334,109.0
+Sanitation Violation,6,Jun,753.3333333333334,120.0
+Sanitation Violation,7,Jul,783.0,124.0
+Sanitation Violation,8,Aug,877.6666666666666,139.0
+Sanitation Violation,9,Sep,685.0,109.0
+Sanitation Violation,10,Oct,574.6666666666666,91.0
+Sanitation Violation,11,Nov,415.0,66.0
+Sanitation Violation,12,Dec,486.0,77.0
+Street Defect,1,Jan,1210.0,99.0
+Street Defect,2,Feb,1585.3333333333333,130.0
+Street Defect,3,Mar,1870.3333333333333,153.0
+Street Defect,4,Apr,1874.0,153.0
+Street Defect,5,May,1636.0,134.0
+Street Defect,6,Jun,1338.6666666666667,109.0
+Street Defect,7,Jul,1322.3333333333333,108.0
+Street Defect,8,Aug,1057.6666666666667,86.0
+Street Defect,9,Sep,827.0,68.0
+Street Defect,10,Oct,717.6666666666666,59.0
+Street Defect,11,Nov,497.0,41.0
+Street Defect,12,Dec,747.6666666666666,61.0
+Street Light Outage,1,Jan,1065.6666666666667,119.0
+Street Light Outage,2,Feb,951.6666666666666,106.0
+Street Light Outage,3,Mar,949.0,106.0
+Street Light Outage,4,Apr,992.0,110.0
+Street Light Outage,5,May,856.6666666666666,95.0
+Street Light Outage,6,Jun,841.6666666666666,94.0
+Street Light Outage,7,Jul,1053.3333333333333,117.0
+Street Light Outage,8,Aug,897.0,100.0
+Street Light Outage,9,Sep,777.3333333333334,86.0
+Street Light Outage,10,Oct,827.3333333333334,92.0
+Street Light Outage,11,Nov,828.6666666666666,92.0
+Street Light Outage,12,Dec,745.0,83.0
+Traffic Signal Emergency,1,Jan,487.6666666666667,117.0
+Traffic Signal Emergency,2,Feb,423.0,102.0
+Traffic Signal Emergency,3,Mar,450.3333333333333,108.0
+Traffic Signal Emergency,4,Apr,383.6666666666667,92.0
+Traffic Signal Emergency,5,May,430.3333333333333,104.0
+Traffic Signal Emergency,6,Jun,375.3333333333333,90.0
+Traffic Signal Emergency,7,Jul,408.0,98.0
+Traffic Signal Emergency,8,Aug,381.0,92.0
+Traffic Signal Emergency,9,Sep,386.3333333333333,93.0
+Traffic Signal Emergency,10,Oct,424.0,102.0
+Traffic Signal Emergency,11,Nov,424.3333333333333,102.0
+Traffic Signal Emergency,12,Dec,414.3333333333333,100.0

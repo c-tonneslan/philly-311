@@ -1,0 +1,81 @@
+service_name,district,district_label,requests,median_days
+Abandoned Vehicle,1,District 1,7847,
+Abandoned Vehicle,2,District 2,7396,208.03907407407408
+Abandoned Vehicle,3,District 3,7973,241.05745370370371
+Abandoned Vehicle,4,District 4,9109,205.3199074074074
+Abandoned Vehicle,5,District 5,7342,313.3758449074074
+Abandoned Vehicle,6,District 6,12160,184.27729166666666
+Abandoned Vehicle,7,District 7,12977,250.0912847222222
+Abandoned Vehicle,8,District 8,10230,262.0414930555556
+Abandoned Vehicle,9,District 9,10778,267.88328703703706
+Abandoned Vehicle,10,District 10,6449,332.9086226851852
+Graffiti Removal,1,District 1,8307,5.718217592592593
+Graffiti Removal,2,District 2,6375,5.724293981481481
+Graffiti Removal,3,District 3,8966,5.595983796296296
+Graffiti Removal,4,District 4,853,6.596319444444444
+Graffiti Removal,5,District 5,3920,5.626365740740741
+Graffiti Removal,6,District 6,2710,5.634803240740741
+Graffiti Removal,7,District 7,1460,5.777592592592592
+Graffiti Removal,8,District 8,1178,6.019363425925926
+Graffiti Removal,9,District 9,764,5.931226851851852
+Graffiti Removal,10,District 10,550,5.755671296296296
+Illegal Dumping,1,District 1,12180,5.682650462962963
+Illegal Dumping,2,District 2,7331,5.302824074074074
+Illegal Dumping,3,District 3,6559,38.02118055555555
+Illegal Dumping,4,District 4,4944,7.028923611111111
+Illegal Dumping,5,District 5,9912,4.895497685185185
+Illegal Dumping,6,District 6,5128,5.1825578703703705
+Illegal Dumping,7,District 7,8848,6.7853125
+Illegal Dumping,8,District 8,7459,6.1009375
+Illegal Dumping,9,District 9,3729,4.715543981481481
+Illegal Dumping,10,District 10,1216,6.950763888888889
+Maintenance Complaint,1,District 1,6983,76.63938657407408
+Maintenance Complaint,2,District 2,9236,71.11539351851852
+Maintenance Complaint,3,District 3,12568,97.62079861111111
+Maintenance Complaint,4,District 4,11071,121.27666666666667
+Maintenance Complaint,5,District 5,13608,64.66025462962963
+Maintenance Complaint,6,District 6,8732,53.05679398148148
+Maintenance Complaint,7,District 7,11286,77.63939814814815
+Maintenance Complaint,8,District 8,14396,96.7955324074074
+Maintenance Complaint,9,District 9,8208,67.35168981481482
+Maintenance Complaint,10,District 10,4701,47.74443287037037
+Rubbish/Recyclable Material Collection,1,District 1,11856,3.9222800925925925
+Rubbish/Recyclable Material Collection,2,District 2,9738,3.9863310185185186
+Rubbish/Recyclable Material Collection,3,District 3,9249,61.03818287037037
+Rubbish/Recyclable Material Collection,4,District 4,10490,6.467372685185185
+Rubbish/Recyclable Material Collection,5,District 5,10507,3.987222222222222
+Rubbish/Recyclable Material Collection,6,District 6,5691,3.7050694444444443
+Rubbish/Recyclable Material Collection,7,District 7,8786,5.628425925925926
+Rubbish/Recyclable Material Collection,8,District 8,9407,4.941527777777778
+Rubbish/Recyclable Material Collection,9,District 9,6991,3.051226851851852
+Rubbish/Recyclable Material Collection,10,District 10,7381,5.729930555555556
+Sanitation Violation,1,District 1,4052,7.901979166666667
+Sanitation Violation,2,District 2,2566,6.713634259259259
+Sanitation Violation,3,District 3,2106,2.9267708333333333
+Sanitation Violation,4,District 4,1911,3.169652777777778
+Sanitation Violation,5,District 5,3527,55.88488425925926
+Sanitation Violation,6,District 6,1823,2.088298611111111
+Sanitation Violation,7,District 7,2533,3.655798611111111
+Sanitation Violation,8,District 8,1968,3.7534375
+Sanitation Violation,9,District 9,1466,2.6102083333333335
+Sanitation Violation,10,District 10,736,2.0908680555555557
+Street Defect,1,District 1,7082,38.93762731481481
+Street Defect,2,District 2,5848,40.0059837962963
+Street Defect,3,District 3,4334,39.07780092592593
+Street Defect,4,District 4,4396,29.699814814814815
+Street Defect,5,District 5,4699,31.407569444444444
+Street Defect,6,District 6,3714,28.745208333333334
+Street Defect,7,District 7,3743,38.153055555555554
+Street Defect,8,District 8,3899,8.897685185185185
+Street Defect,9,District 9,2935,19.2053125
+Street Defect,10,District 10,3379,19.83025462962963
+Street Light Outage,1,District 1,5108,7.880405092592593
+Street Light Outage,2,District 2,4567,11.026493055555555
+Street Light Outage,3,District 3,2287,3.775613425925926
+Street Light Outage,4,District 4,3249,4.969618055555555
+Street Light Outage,5,District 5,2890,6.7334606481481485
+Street Light Outage,6,District 6,2877,4.019236111111111
+Street Light Outage,7,District 7,2360,4.539016203703704
+Street Light Outage,8,District 8,3074,4.5252083333333335
+Street Light Outage,9,District 9,2624,3.937974537037037
+Street Light Outage,10,District 10,3309,4.264155092592593

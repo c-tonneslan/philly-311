@@ -1,0 +1,10 @@
+sort,issue,cases,denominator,pct
+1,"Information requests (call-center Q&A, excluded)",908191,1603331,0.5664401174804204
+2,Service requests closed within 1 minute of opening (excluded),6739,695140,0.009694450038841097
+3,Service requests with no close date (still open at snapshot),47833,695140,0.06881059930373738
+4,Service requests with no usable location,5593,695140,0.008045861265356618
+5,"Closed with note ""Duplicate Request""",335,695140,0.0004819173116206807
+6,"Apparent duplicates (same type, same spot, within 7 days)",85194,695140,0.1225566073021262
+7,Closed as referred / service not needed / not found,21462,695140,0.030874356244785222
+8,"Closed in a bulk backlog purge (500+ same-type closes in a day, median age > 30 days)",33956,647307,0.05245733477314474
+9,Service requests with no closing note at all,517087,647307,0.7988280676711359
