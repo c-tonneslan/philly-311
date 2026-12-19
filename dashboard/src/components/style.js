@@ -10,7 +10,7 @@ export const C = {
 };
 
 export const SQL = (name) =>
-  `https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/${name}.sql`;
+  `https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_${name}.sql`;
 
 export const pct = d3.format(".0%");
 export const pct1 = d3.format(".1%");

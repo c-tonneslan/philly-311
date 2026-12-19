@@ -84,7 +84,7 @@ display(Plot.plot({
 }))
 ```
 
-<p class="takeaway"><b>Takeaway:</b> Quick, operational jobs (salting, inlet cleaning, traffic signals, outreach) usually close within a few days. Jobs that need an inspection, a legal process, or a capital fix (property maintenance, license and fire-safety complaints, abandoned vehicles, traffic calming) take months. Comparing areas without accounting for this mix would be misleading. <a href="https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/type_stats.sql">SQL</a></p>
+<p class="takeaway"><b>Takeaway:</b> Quick, operational jobs (salting, inlet cleaning, traffic signals, outreach) usually close within a few days. Jobs that need an inspection, a legal process, or a capital fix (property maintenance, license and fire-safety complaints, abandoned vehicles, traffic calming) take months. Comparing areas without accounting for this mix would be misleading. <a href="https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_type_stats.sql">SQL</a></p>
 
 ## When do requests come in?
 
@@ -112,7 +112,7 @@ display(Plot.plot({
 }))
 ```
 
-<p class="takeaway"><b>Takeaway:</b> The city gets roughly ${int(d3.mean(monthly, (d) => d.requests) / 1000) }k service requests a month, with summer peaks and December lows. The spike in July 2025 lines up with the DC 33 strike (July 1–9), when trash collection stopped. <a href="https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/monthly.sql">SQL</a></p>
+<p class="takeaway"><b>Takeaway:</b> The city gets roughly ${int(d3.mean(monthly, (d) => d.requests) / 1000) }k service requests a month, with summer peaks and December lows. The spike in July 2025 lines up with the DC 33 strike (July 1–9), when trash collection stopped. <a href="https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_monthly.sql">SQL</a></p>
 
 ### Seasonality by request type
 
@@ -135,7 +135,7 @@ display(Plot.plot({
 }))
 ```
 
-<p class="takeaway"><b>Takeaway:</b> Street defects (mostly potholes) run about 50% above average in March and April. Trash, dumping, and property-maintenance complaints peak in July and August. Staffing that follows these cycles would match demand better than a flat schedule. <a href="https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/seasonality.sql">SQL</a></p>
+<p class="takeaway"><b>Takeaway:</b> Street defects (mostly potholes) run about 50% above average in March and April. Trash, dumping, and property-maintenance complaints peak in July and August. Staffing that follows these cycles would match demand better than a flat schedule. <a href="https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_seasonality.sql">SQL</a></p>
 
 <style>
 .lede { font-size: 1.15rem; max-width: 720px; }

@@ -46,7 +46,7 @@ display(Plot.plot({
 }))
 ```
 
-<p class="takeaway"><b>Not a fair comparison:</b> ${fastestRaw.district_label}'s median is ${days(fastestRaw.median_days)} and ${slowestRaw.district_label}'s is ${days(slowestRaw.median_days)}. Most of that gap comes from <i>what</i> residents report, not how quickly it gets handled. Districts with many abandoned-vehicle and property-maintenance complaints, which take months anywhere in the city, look slow on this chart. <a href="https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/district_stats.sql">SQL</a></p>
+<p class="takeaway"><b>Not a fair comparison:</b> ${fastestRaw.district_label}'s median is ${days(fastestRaw.median_days)} and ${slowestRaw.district_label}'s is ${days(slowestRaw.median_days)}. Most of that gap comes from <i>what</i> residents report, not how quickly it gets handled. Districts with many abandoned-vehicle and property-maintenance complaints, which take months anywhere in the city, look slow on this chart. <a href="https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_district_stats.sql">SQL</a></p>
 
 ## Comparing like with like
 
@@ -71,7 +71,7 @@ display(Plot.plot({
 }))
 ```
 
-<p class="takeaway"><b>Takeaway:</b> Once request type is held constant, the spread narrows a lot, but it doesn't disappear. ${bestAdj.district_label} beats the citywide typical time on ${pct1(bestAdj.pct_beat_city_median)} of requests; ${worstAdj.district_label} on only ${pct1(worstAdj.pct_beat_city_median)}. These are 2024 council district boundaries, applied to all three years. Error bars are 95% intervals that assume independent requests, so they understate the real uncertainty. <a href="https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/district_stats.sql">SQL</a></p>
+<p class="takeaway"><b>Takeaway:</b> Once request type is held constant, the spread narrows a lot, but it doesn't disappear. ${bestAdj.district_label} beats the citywide typical time on ${pct1(bestAdj.pct_beat_city_median)} of requests; ${worstAdj.district_label} on only ${pct1(worstAdj.pct_beat_city_median)}. These are 2024 council district boundaries, applied to all three years. Error bars are 95% intervals that assume independent requests, so they understate the real uncertainty. <a href="https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_district_stats.sql">SQL</a></p>
 
 <details>
 <summary>Median days by district for the 8 most common request types</summary>
@@ -93,7 +93,7 @@ display(Plot.plot({
 }))
 ```
 
-<a href="https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/district_type_median.sql">SQL</a>
+<a href="https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_district_type_median.sql">SQL</a>
 </details>
 
 <br>
@@ -119,7 +119,7 @@ display(Plot.plot({
 }))
 ```
 
-<p class="takeaway"><b>Takeaway:</b> Requests from the lowest-income fifth of tracts beat the typical time ${pct1(q1.pct_beat_city_median)} of the time, compared with ${pct1(q5.pct_beat_city_median)} in the highest-income fifth. The gap is steady across the bands but modest: about ${Math.round((q5.pct_beat_city_median - q1.pct_beat_city_median) * 100)} percentage points. The raw medians (${days(q1.median_days)} vs. ${days(q5.median_days)}) look far worse, but that is mostly request mix again. <a href="https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/equity_income.sql">SQL</a></p>
+<p class="takeaway"><b>Takeaway:</b> Requests from the lowest-income fifth of tracts beat the typical time ${pct1(q1.pct_beat_city_median)} of the time, compared with ${pct1(q5.pct_beat_city_median)} in the highest-income fifth. The gap is steady across the bands but modest: about ${Math.round((q5.pct_beat_city_median - q1.pct_beat_city_median) * 100)} percentage points. The raw medians (${days(q1.median_days)} vs. ${days(q5.median_days)}) look far worse, but that is mostly request mix again. <a href="https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_equity_income.sql">SQL</a></p>
 
 ### The gap isn't uniform. It comes from a few services.
 
@@ -147,7 +147,7 @@ display(Plot.plot({
 }))
 ```
 
-<p class="takeaway"><b>Takeaway:</b> Missed trash and recycling pickups show the steepest gradient. In the lowest-income tracts ${pct(rub.q1.pct_beat_city_median)} close faster than typical, against ${pct(rub.q5.pct_beat_city_median)} in the highest-income tracts (medians ${days(rub.q1.median_days)} vs. ${days(rub.q5.median_days)}). Illegal dumping follows the same pattern (${pct(dump.q1.pct_beat_city_median)} vs. ${pct(dump.q5.pct_beat_city_median)}). Some services run the other way: street-light outages close <i>faster</i> in lower-income tracts (${pct(light.q1.pct_beat_city_median)} vs. ${pct(light.q5.pct_beat_city_median)}). <a href="https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/equity_income_by_type.sql">SQL</a></p>
+<p class="takeaway"><b>Takeaway:</b> Missed trash and recycling pickups show the steepest gradient. In the lowest-income tracts ${pct(rub.q1.pct_beat_city_median)} close faster than typical, against ${pct(rub.q5.pct_beat_city_median)} in the highest-income tracts (medians ${days(rub.q1.median_days)} vs. ${days(rub.q5.median_days)}). Illegal dumping follows the same pattern (${pct(dump.q1.pct_beat_city_median)} vs. ${pct(dump.q5.pct_beat_city_median)}). Some services run the other way: street-light outages close <i>faster</i> in lower-income tracts (${pct(light.q1.pct_beat_city_median)} vs. ${pct(light.q5.pct_beat_city_median)}). <a href="https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_equity_income_by_type.sql">SQL</a></p>
 
 <div class="note" label="What this does and doesn't show">
 These are <b>associations, not proof of unequal treatment.</b> Request type is held constant, but plenty else isn't. Within one type the work can differ (a single missed bag vs. a whole block of missed pickups), as can the sanitation district and crew, the share of duplicate reports, and how departments close tickets. Income bands are tract-level estimates with their own margins of error. The pattern is consistent enough to warrant a closer look by the departments involved. It isn't enough to say why it exists.

@@ -24,8 +24,8 @@ Philadelphia publishes its open data for public use. See the [OpenDataPhilly ter
 ## Pipeline
 
 1. `ingest/ingest.py` downloads each month from the CARTO API into Parquet (one file per month, so re-runs are cheap), plus the boundary and income files.
-2. `sql/build_db.sql` builds a DuckDB database: it types the timestamps, assigns each request to a council district and census tract (point-in-polygon with DuckDB's spatial extension), and computes the data-quality flags with window functions.
-3. `sql/marts/*.sql` (one file per chart) produce the small CSVs this site is built from. The site never calls the API.
+2. A [dbt](https://docs.getdbt.com/) project (`dbt/`) builds a DuckDB database: staging models type the timestamps and convert them to Philadelphia time; intermediate models assign each request to a council district and census tract (point-in-polygon with DuckDB's spatial extension) and compute the data-quality flags with window functions. 111 data tests run on every build.
+3. One mart model per chart (`dbt/models/marts/`) produces the small CSVs this site is built from. The site never calls the API.
 
 ## Definitions
 
@@ -44,7 +44,7 @@ display(html`<table class="dq">
 </table>`)
 ```
 
-<a href="https://github.com/c-tonneslan/philly-311/blob/main/sql/marts/data_quality.sql">SQL</a>
+<a href="https://github.com/c-tonneslan/philly-311/blob/main/dbt/models/marts/mart_data_quality.sql">SQL</a>
 
 ## Caveats
 
@@ -63,7 +63,7 @@ display(html`<table class="dq">
 git clone https://github.com/c-tonneslan/philly-311 && cd philly-311
 python -m venv .venv && .venv/bin/pip install -r requirements.txt
 .venv/bin/python ingest/ingest.py      # ~2 min, ~60 MB of Parquet
-.venv/bin/python ingest/build_db.py    # builds data/philly311.duckdb + marts
+.venv/bin/python ingest/build_dbt.py   # dbt build → data/philly311.duckdb + mart CSVs
 cd dashboard && npm ci && npm run dev
 ```
 

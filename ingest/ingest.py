@@ -7,9 +7,9 @@ City's CARTO SQL API, plus two reference layers:
   * 2020 census tract boundaries (City of Philadelphia ArcGIS)
   * ACS 5-year median household income by tract (via Census Reporter API)
 
-Everything lands in data/raw/ as Parquet/GeoJSON, then build_db.sql turns it
-into data/philly311.duckdb. Re-running skips files that already exist; pass
---force to re-download.
+Everything lands in data/raw/ as Parquet/GeoJSON, then the dbt project in dbt/
+turns it into data/philly311.duckdb (python ingest/build_dbt.py). Re-running
+skips files that already exist; pass --force to re-download.
 
 Usage:  python ingest/ingest.py [--force]
 """
@@ -133,7 +133,7 @@ def main() -> None:
     pull_geojson("Council_Districts_2024", "district", "council_districts_2024")
     pull_geojson("Census_Tracts_2020", "GEOID", "census_tracts_2020")
     pull_income()
-    print("Done. Next: duckdb data/philly311.duckdb < sql/build_db.sql  (or python ingest/build_db.py)")
+    print("Done. Next: python ingest/build_dbt.py  (dbt build + export the dashboard CSVs)")
 
 
 if __name__ == "__main__":
