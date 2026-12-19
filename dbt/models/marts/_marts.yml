@@ -1,0 +1,466 @@
+version: 2
+
+# Marts are what the dashboard reads (exported to dashboard/src/data/<name>.csv
+# with the `mart_` prefix dropped). Each has an enforced contract: dbt checks
+# the column names and types before the table is built. Tests then check the
+# data inside. Proportions are stored as fractions (0-1), not 0-100.
+
+models:
+  - name: fct_cases
+    description: >
+      The analysis table: one row per 311 record (2023-2025) with geography,
+      durations and every data-quality flag. Same columns as the legacy
+      `cases` table from sql/build_db.sql, plus local-time timestamps.
+    columns:
+      - name: service_request_id
+        data_type: bigint
+        description: City-assigned request ID. Primary key.
+        constraints:
+          - type: not_null
+        data_tests: [not_null, unique]
+      - name: status
+        data_type: varchar
+        description: "`Open` or `Closed` at the time of the pull."
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["Open", "Closed"]
+      - name: status_notes
+        data_type: varchar
+        description: Free-text closing note (mostly NULL).
+      - name: service_name
+        data_type: varchar
+        description: Request type.
+        data_tests: [not_null]
+      - name: service_code
+        data_type: varchar
+        description: Short code for the request type.
+      - name: agency_responsible
+        data_type: varchar
+        description: City department the request was routed to.
+      - name: requested_at
+        data_type: timestamp with time zone
+        description: When the request was opened (instant).
+        data_tests: [not_null]
+      - name: closed_at
+        data_type: timestamp with time zone
+        description: When the request was closed (instant); NULL if open.
+      - name: zipcode
+        data_type: varchar
+        description: ZIP code as reported.
+      - name: lat
+        data_type: double
+        description: Latitude; NULL if missing or outside the city.
+      - name: lon
+        data_type: double
+        description: Longitude; NULL if missing or outside the city.
+      - name: req_year
+        data_type: bigint
+        description: Year opened (Philadelphia time).
+        data_tests: [not_null]
+      - name: req_month
+        data_type: date
+        description: First day of the month opened (Philadelphia time).
+        data_tests: [not_null]
+      - name: days_to_close
+        data_type: double
+        description: Days from open to close; NULL while open.
+      - name: is_open
+        data_type: boolean
+        description: True if not closed at the snapshot.
+        data_tests: [not_null]
+      - name: is_info_request
+        data_type: boolean
+        description: True for call-center information requests (excluded from stats).
+        data_tests: [not_null]
+      - name: district
+        data_type: integer
+        description: Council district (2024 boundaries); NULL if no usable location.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_gis__council_districts')
+                field: district
+      - name: geoid
+        data_type: varchar
+        description: Census tract (2020); NULL if no usable location.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_gis__census_tracts')
+                field: geoid
+      - name: closed_instantly
+        data_type: boolean
+        description: Closed within 60 seconds of opening.
+        data_tests: [not_null]
+      - name: noted_duplicate
+        data_type: boolean
+        description: Closing note is "Duplicate Request".
+        data_tests: [not_null]
+      - name: apparent_duplicate
+        data_type: boolean
+        description: Same type, same spot, within 7 days of the previous one (NULL if first).
+      - name: bulk_closed
+        data_type: boolean
+        description: Closed in a same-type backlog purge.
+        data_tests: [not_null]
+      - name: in_scope
+        data_type: boolean
+        description: Counted in time-to-close statistics.
+        data_tests: [not_null]
+      - name: requested_at_local
+        data_type: timestamp
+        description: requested_at on Philadelphia's wall clock.
+      - name: closed_at_local
+        data_type: timestamp
+        description: closed_at on Philadelphia's wall clock.
+
+  - name: mart_kpis
+    description: Headline numbers for the dashboard's front page. Exactly one row.
+    columns:
+      - name: total_requests
+        data_type: bigint
+        description: All 311 records.
+        data_tests: [not_null]
+      - name: info_requests
+        data_type: bigint
+        description: Information requests (excluded).
+      - name: instant_closes
+        data_type: bigint
+        description: Service requests closed within a minute (excluded).
+      - name: service_requests
+        data_type: bigint
+        description: In-scope service requests.
+      - name: open_service_requests
+        data_type: bigint
+        description: In-scope requests still open at the snapshot.
+      - name: pct_open
+        data_type: double
+        description: Share of in-scope requests still open (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: median_days
+        data_type: double
+        description: Median days to close (open = infinite).
+        data_tests: [{between: {arguments: {min_value: 0}}}]
+      - name: p90_days
+        data_type: double
+        description: 90th percentile; NULL means beyond the follow-up window.
+        data_tests: [{between: {arguments: {min_value: 0}}}]
+      - name: request_types
+        data_type: bigint
+        description: Distinct in-scope request types.
+      - name: pct_geocoded
+        data_type: double
+        description: Share of in-scope requests with a council district (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: snapshot_date
+        data_type: date
+        description: Date of the data pull (latest close).
+      - name: min_followup_days
+        data_type: bigint
+        description: Minimum follow-up every case has had.
+      - name: first_request_date
+        data_type: date
+        description: Earliest request date (local).
+      - name: last_request_date
+        data_type: date
+        description: Latest request date (local).
+
+  - name: mart_data_quality
+    description: Data-quality counts shown on the methods page, one row per issue.
+    columns:
+      - name: sort
+        data_type: integer
+        description: Display order. Primary key.
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9]
+                quote: false
+      - name: issue
+        data_type: varchar
+        description: Human-readable description of the issue.
+      - name: cases
+        data_type: bigint
+        description: Records with the issue.
+      - name: denominator
+        data_type: bigint
+        description: Records it is a share of.
+      - name: pct
+        data_type: double
+        description: cases / denominator (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+
+  - name: mart_district_stats
+    description: >
+      Council district comparison: raw time to close and the type-adjusted
+      share of requests that beat the citywide median for their type and year.
+    columns:
+      - name: district
+        data_type: integer
+        description: Council district. Primary key.
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_gis__council_districts')
+                field: district
+      - name: district_label
+        data_type: varchar
+        description: '"District N".'
+      - name: requests
+        data_type: bigint
+        description: In-scope requests in the district.
+        data_tests: [{between: {arguments: {min_value: 1}}}]
+      - name: median_days
+        data_type: double
+        description: Raw median days to close.
+        data_tests: [{between: {arguments: {min_value: 0}}}]
+      - name: p90_days
+        data_type: double
+        description: Raw 90th percentile (NULL = beyond follow-up).
+      - name: pct_open
+        data_type: double
+        description: Share still open (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: pct_beat_city_median
+        data_type: double
+        description: Type-adjusted score (0-1; 0.5 = typical).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: ci95
+        data_type: double
+        description: Half-width of a normal-approximation 95% interval.
+        data_tests: [{between: {arguments: {min_value: 0}}}]
+      - name: adjusted_rank
+        data_type: bigint
+        description: Rank by type-adjusted score (1 = fastest).
+        data_tests: [{between: {arguments: {min_value: 1}}}]
+
+  - name: mart_district_type_median
+    description: Median days to close for the 8 highest-volume request types, by district.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [service_name, district]
+    columns:
+      - name: service_name
+        data_type: varchar
+        description: Request type.
+      - name: district
+        data_type: integer
+        description: Council district.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_gis__council_districts')
+                field: district
+      - name: district_label
+        data_type: varchar
+        description: '"District N".'
+      - name: requests
+        data_type: bigint
+        description: In-scope requests.
+      - name: median_days
+        data_type: double
+        description: Median days to close (NULL = beyond follow-up).
+        data_tests: [{between: {arguments: {min_value: 0}}}]
+
+  - name: mart_equity_income
+    description: >
+      Response times by census-tract income quintile (tracts with suppressed
+      income excluded), raw and type-adjusted.
+    columns:
+      - name: income_quintile
+        data_type: bigint
+        description: 1 = lowest-income fifth of tracts, 5 = highest. Primary key.
+        data_tests:
+          - unique
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: quintile_label
+        data_type: varchar
+        description: Display label.
+      - name: income_min
+        data_type: double
+        description: Lowest tract median income in the quintile (USD).
+      - name: income_max
+        data_type: double
+        description: Highest tract median income in the quintile (USD).
+      - name: tracts
+        data_type: bigint
+        description: Tracts with at least one request.
+      - name: requests
+        data_type: bigint
+        description: In-scope requests.
+      - name: median_days
+        data_type: double
+        description: Raw median days to close.
+      - name: pct_open
+        data_type: double
+        description: Share still open (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: pct_beat_city_median
+        data_type: double
+        description: Type-adjusted score (0-1; 0.5 = typical).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: ci95
+        data_type: double
+        description: Half-width of a normal-approximation 95% interval.
+        data_tests: [{between: {arguments: {min_value: 0}}}]
+
+  - name: mart_equity_income_by_type
+    description: The type-adjusted income comparison split by the 8 highest-volume request types.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [service_name, income_quintile]
+    columns:
+      - name: service_name
+        data_type: varchar
+        description: Request type.
+      - name: income_quintile
+        data_type: bigint
+        description: Tract income quintile (1-5).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5]
+                quote: false
+      - name: quintile_label
+        data_type: varchar
+        description: Display label.
+      - name: requests
+        data_type: bigint
+        description: In-scope requests.
+      - name: pct_beat_city_median
+        data_type: double
+        description: Type-adjusted score (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: median_days
+        data_type: double
+        description: Median days to close (NULL = beyond follow-up).
+
+  - name: mart_monthly
+    description: Monthly volume and time to close, by month opened.
+    columns:
+      - name: month
+        data_type: date
+        description: First day of the month opened. Primary key.
+        data_tests: [unique, not_null]
+      - name: requests
+        data_type: bigint
+        description: In-scope requests opened that month.
+      - name: median_days
+        data_type: double
+        description: Median days to close.
+      - name: pct_within_7d
+        data_type: double
+        description: Share closed within 7 days (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: rubbish_requests
+        data_type: bigint
+        description: Missed trash/recycling pickups that month.
+
+  - name: mart_monthly_by_type
+    description: Monthly volume and median time to close for the 6 highest-volume request types.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [month, service_name]
+    columns:
+      - name: month
+        data_type: date
+        description: First day of the month opened.
+      - name: service_name
+        data_type: varchar
+        description: Request type.
+      - name: requests
+        data_type: bigint
+        description: In-scope requests.
+      - name: median_days
+        data_type: double
+        description: Median days to close.
+      - name: pct_within_7d
+        data_type: double
+        description: Share closed within 7 days (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+
+  - name: mart_seasonality
+    description: >
+      Seasonality index for the 12 highest-volume request types: average
+      requests in a calendar month divided by the type's average month, x100.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [service_name, month_num]
+    columns:
+      - name: service_name
+        data_type: varchar
+        description: Request type.
+      - name: month_num
+        data_type: bigint
+        description: Calendar month (1-12).
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]
+                quote: false
+      - name: month_name
+        data_type: varchar
+        description: Month abbreviation (Jan-Dec).
+      - name: avg_requests
+        data_type: double
+        description: Average requests in that calendar month across years.
+      - name: seasonal_index
+        data_type: double
+        description: 100 = an average month for this type.
+        data_tests: [{between: {arguments: {min_value: 0}}}]
+
+  - name: mart_type_stats
+    description: Time to close by request type (types with at least 1,500 in-scope requests).
+    columns:
+      - name: service_name
+        data_type: varchar
+        description: Request type. Primary key.
+        data_tests: [unique, not_null]
+      - name: agency
+        data_type: varchar
+        description: Most common responsible agency.
+      - name: requests
+        data_type: bigint
+        description: In-scope requests.
+        data_tests: [{between: {arguments: {min_value: 1500}}}]
+      - name: median_days
+        data_type: double
+        description: Median days to close (NULL = beyond follow-up).
+      - name: p90_days
+        data_type: double
+        description: 90th percentile (NULL = beyond follow-up).
+      - name: pct_open
+        data_type: double
+        description: Share still open (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: pct_within_7d
+        data_type: double
+        description: Share closed within 7 days (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: pct_within_30d
+        data_type: double
+        description: Share closed within 30 days (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: pct_bulk_closed
+        data_type: double
+        description: Share closed in a bulk backlog purge (0-1).
+        data_tests: [{between: {arguments: {min_value: 0, max_value: 1}}}]
+      - name: speed_rank
+        data_type: bigint
+        description: Rank by median (1 = fastest).
+      - name: volume_rank
+        data_type: bigint
+        description: Rank by volume (1 = most requests).

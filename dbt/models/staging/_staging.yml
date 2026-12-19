@@ -1,0 +1,84 @@
+version: 2
+
+models:
+  - name: stg_311__cases
+    description: >
+      One row per 311 record, typed and lightly cleaned. Timestamps become
+      TIMESTAMPTZ instants plus Philadelphia wall-clock copies; coordinates
+      outside a box around the city (including 0,0 placeholders) become NULL.
+      No rows are dropped.
+    columns:
+      - name: service_request_id
+        description: City-assigned request ID. Primary key.
+        data_tests: [not_null, unique]
+      - name: status
+        description: "`Open` or `Closed` at the time of the pull."
+      - name: status_notes
+        description: Free-text closing note (mostly NULL).
+      - name: service_name
+        description: Request type, whitespace-trimmed.
+        data_tests: [not_null]
+      - name: service_code
+        description: Short code for the request type.
+      - name: agency_responsible
+        description: City department the request was routed to.
+      - name: requested_at
+        description: When the request was opened (UTC instant).
+        data_tests: [not_null]
+      - name: closed_at
+        description: When the request was closed (UTC instant); NULL if still open.
+      - name: requested_at_local
+        description: "`requested_at` on Philadelphia's wall clock (naive TIMESTAMP)."
+      - name: closed_at_local
+        description: "`closed_at` on Philadelphia's wall clock (naive TIMESTAMP)."
+      - name: zipcode
+        description: ZIP code as reported.
+      - name: lat
+        description: Latitude, or NULL if missing or outside the city box.
+      - name: lon
+        description: Longitude, or NULL if missing or outside the city box.
+
+  - name: stg_gis__council_districts
+    description: One row per 2024 City Council district, with its boundary.
+    columns:
+      - name: district
+        description: Council district number (1-10). Primary key.
+        data_tests: [not_null, unique]
+      - name: geom
+        description: District polygon (WGS84).
+
+  - name: stg_gis__census_tracts
+    description: One row per 2020 census tract in Philadelphia, with its boundary.
+    columns:
+      - name: geoid
+        description: 11-digit tract code. Primary key.
+        data_tests: [not_null, unique]
+      - name: geom
+        description: Tract polygon (WGS84).
+
+  - name: stg_acs__tract_income
+    description: >
+      ACS 5-year median household income by tract. Census suppression
+      sentinels (negative values) are turned into NULL.
+    columns:
+      - name: geoid
+        description: 11-digit tract code. Primary key.
+        data_tests:
+          - not_null
+          - unique
+          - relationships:
+              arguments:
+                to: ref('stg_gis__census_tracts')
+                field: geoid
+      - name: median_hh_income
+        description: Median household income (USD); NULL when suppressed.
+        data_tests:
+          - between:
+              arguments:
+                min_value: 0
+      - name: median_hh_income_moe
+        description: Margin of error; NULL when the estimate is suppressed.
+      - name: population
+        description: Total population estimate.
+      - name: acs_release
+        description: ACS release ID.

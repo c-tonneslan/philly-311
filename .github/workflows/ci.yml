@@ -37,13 +37,53 @@ jobs:
 
       - name: Compile and import
         run: |
-          python -m compileall -q ingest tests
-          cd ingest && python -c "import build_db, ingest"
+          python -m compileall -q ingest tests orchestration
+          cd ingest && python -c "import build_db, build_dbt, ingest, parity"
 
       # Runs sql/build_db.sql and every mart against a tiny fixture in a temp
-      # dir. No 311 data is downloaded.
-      - name: Tests
+      # dir, then the dbt project on the same fixture, and requires the two to
+      # match exactly (tests/test_dbt_parity.py). No 311 data is downloaded.
+      - name: Tests (legacy SQL + dbt parity)
         run: python -m pytest -v tests
+
+  dbt:
+    name: dbt build + docs (fixture data)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      # ~500 synthetic cases incl. time-zone / DST / bulk-close edge cases.
+      # dbt reads the raw folder and DuckDB path from these (see dbt/profiles.yml).
+      - name: Write fixture data
+        run: |
+          python tests/fixture_data.py "$RUNNER_TEMP/fixture" --extended
+          echo "PHILLY311_RAW_DIR=$RUNNER_TEMP/fixture/data/raw" >> "$GITHUB_ENV"
+          echo "PHILLY311_DB=$RUNNER_TEMP/fixture.duckdb" >> "$GITHUB_ENV"
+
+      - name: dbt parse
+        working-directory: dbt
+        run: dbt parse --profiles-dir .
+
+      # Every model, contract and data test, in DAG order.
+      - name: dbt build
+        working-directory: dbt
+        run: dbt build --profiles-dir .
+
+      - name: dbt docs generate
+        working-directory: dbt
+        run: dbt docs generate --profiles-dir .
 
   dashboard:
     name: Dashboard build

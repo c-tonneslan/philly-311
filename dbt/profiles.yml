@@ -1,0 +1,16 @@
+# Local DuckDB file; no server. ingest/build_dbt.py sets PHILLY311_DB to an
+# absolute path, so the relative default only matters when running dbt by hand
+# from this folder.
+philly311:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('PHILLY311_DB', '../data/philly311.duckdb') }}"
+      threads: 4
+      extensions:
+        - spatial
+      settings:
+        # Pin the session to UTC so no model silently depends on the machine's
+        # time zone. Local-time bucketing is explicit (see macros/local_time.sql).
+        TimeZone: UTC

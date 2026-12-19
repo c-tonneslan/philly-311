@@ -1,0 +1,167 @@
+version: 2
+
+models:
+  - name: int_point_geography
+    description: >
+      Council district and census tract for each distinct case location,
+      found with DuckDB spatial `ST_Within` point-in-polygon joins. Done once
+      per point instead of once per case.
+    data_tests:
+      # If two polygons overlapped, a point would match both and every case
+      # there would be duplicated downstream. This guards the grain.
+      - unique_combination:
+          arguments:
+            columns: [lat, lon]
+    columns:
+      - name: lat
+        description: Latitude of the location.
+        data_tests: [not_null]
+      - name: lon
+        description: Longitude of the location.
+        data_tests: [not_null]
+      - name: district
+        description: Council district containing the point; NULL if none.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_gis__council_districts')
+                field: district
+      - name: geoid
+        description: Census tract containing the point; NULL if none.
+        data_tests:
+          - relationships:
+              arguments:
+                to: ref('stg_gis__census_tracts')
+                field: geoid
+
+  - name: int_cases_geocoded
+    description: >
+      Cases joined to their district and tract, with derived fields: request
+      year and month (local time), days to close (from UTC instants), open and
+      information-request flags.
+    columns:
+      - name: service_request_id
+        description: Primary key.
+        data_tests: [not_null, unique]
+      - name: req_year
+        description: Year opened (Philadelphia time).
+      - name: req_month
+        description: First day of the month opened (Philadelphia time).
+      - name: days_to_close
+        description: Days from open to close; NULL while open.
+      - name: is_open
+        description: True if there is no close time.
+      - name: is_info_request
+        description: True for `Information Request` (call-center Q&A).
+
+  - name: int_daily_type_closures
+    description: >
+      Closures per request type per local calendar day, with the median age of
+      the cases closed. Flags backlog-purge days: 500+ closes of one type with
+      a median age above 30 days.
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [service_name, close_date]
+    columns:
+      - name: service_name
+        description: Request type.
+        data_tests: [not_null]
+      - name: close_date
+        description: Local calendar date of closure.
+        data_tests: [not_null]
+      - name: closes
+        description: Cases of this type closed that day.
+        data_tests:
+          - between:
+              arguments:
+                min_value: 1
+      - name: median_age_days
+        description: Median days-to-close of those cases.
+      - name: is_bulk_close_day
+        description: True if closes >= 500 and median_age_days > 30.
+        data_tests: [not_null]
+
+  - name: int_cases_flagged
+    description: >
+      One row per case with every data-quality flag: instant close, noted and
+      apparent duplicate, bulk close, and the `in_scope` filter used by all
+      time-to-close statistics. Nothing is removed.
+    columns:
+      - name: service_request_id
+        description: Primary key.
+        data_tests: [not_null, unique]
+      - name: closed_instantly
+        description: Closed within 60 seconds of opening.
+        data_tests: [not_null]
+      - name: noted_duplicate
+        description: Closing note is exactly "Duplicate Request".
+        data_tests: [not_null]
+      - name: apparent_duplicate
+        description: >
+          Same type, same ~10 m spot, within 7 days of the previous such
+          request. NULL for the first request at a spot.
+      - name: bulk_closed
+        description: Closed on a backlog-purge day for its type.
+        data_tests: [not_null]
+      - name: in_scope
+        description: Not an information request and not an instant close.
+        data_tests: [not_null]
+
+  - name: int_snapshot_meta
+    description: >
+      One-row table describing the data pull: the latest close date (the
+      snapshot), the latest request date, and the minimum follow-up every case
+      has had. Percentiles above `min_followup_days` are reported as NULL.
+    columns:
+      - name: snapshot_date
+        description: Latest close date (local), i.e. when the data was pulled.
+        data_tests: [not_null]
+      - name: last_request_date
+        description: Latest request date (local).
+      - name: min_followup_days
+        description: Days between the last request and the snapshot.
+        data_tests:
+          - not_null
+          - between:
+              arguments:
+                min_value: 0
+
+  - name: int_scoped_cases
+    description: >
+      In-scope service requests only, with `dur` = days to close, or +infinity
+      for open cases so they sort last in percentiles.
+    columns:
+      - name: dur
+        description: days_to_close, or +infinity if still open.
+        data_tests: [not_null]
+
+  - name: int_type_year_medians
+    description: Citywide median time to close per request type and year (the type-adjusted yardstick).
+    data_tests:
+      - unique_combination:
+          arguments:
+            columns: [service_name, req_year]
+    columns:
+      - name: service_name
+        description: Request type.
+      - name: req_year
+        description: Year opened.
+      - name: city_median_days
+        description: Discrete median of `dur` (may be +infinity if most are open).
+      - name: n
+        description: In-scope requests of this type and year.
+
+  - name: int_scoped_cases_adj
+    description: >
+      In-scope cases with the citywide type+year median attached and
+      `beat_city_median` (1 if the case closed faster than that median).
+    columns:
+      - name: beat_city_median
+        description: 1 if dur < city_median_days, else 0.
+        data_tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: [0, 1]
+                quote: false

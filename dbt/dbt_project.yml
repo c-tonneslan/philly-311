@@ -1,0 +1,34 @@
+# dbt project for the philly-311 SQL layer.
+# Lineage: raw files (sources) -> stg_* (typed, cleaned) -> int_* (spatial joins,
+# data-quality flags, shared helpers) -> fct_cases + mart_* (one table per
+# dashboard CSV). Run from this folder:  dbt build --profiles-dir .
+name: philly311
+version: "1.0.0"
+config-version: 2
+profile: philly311
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+target-path: "target"
+clean-targets: ["target", "logs"]
+
+vars:
+  # Philadelphia local time, used for every calendar bucket (month, year, day).
+  local_tz: "America/New_York"
+
+models:
+  philly311:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: view
+    marts:
+      +materialized: table
+      # The dashboard reads these tables' columns by name, so lock the shape:
+      # a renamed column or changed type fails the build before export.
+      +contract:
+        enforced: true
+
+flags:
+  send_anonymous_usage_stats: false

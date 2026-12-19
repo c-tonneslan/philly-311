@@ -1,0 +1,111 @@
+version: 2
+
+sources:
+  - name: raw
+    description: >
+      Files written by `ingest/ingest.py` into `data/raw/` (or a test fixture in
+      CI). dbt-duckdb reads them in place through `external_location`, so there
+      is no separate load step: a source is a DuckDB table function over a file.
+      The folder comes from the PHILLY311_RAW_DIR environment variable (default
+      `../data/raw`, relative to where dbt runs; ingest/build_dbt.py always
+      passes an absolute path).
+    tables:
+      - name: cases
+        description: >
+          Philly311 service and information requests, one Parquet file per month
+          opened (calendar years 2023-2025), pulled from the City's CARTO SQL API
+          (`public_cases_fc`). Timestamps are strings with a UTC offset.
+        config:
+          meta:
+            external_location: "read_parquet('{{ env_var('PHILLY311_RAW_DIR', '../data/raw') }}/cases/*.parquet')"
+        columns:
+          - name: service_request_id
+            description: City-assigned request ID.
+            data_tests:
+              - not_null
+              - unique
+          - name: status
+            description: "`Open` or `Closed` at the time of the pull."
+            data_tests:
+              - accepted_values:
+                  arguments:
+                    values: ["Open", "Closed"]
+          - name: status_notes
+            description: Free-text closing note (mostly NULL).
+          - name: service_name
+            description: Request type, e.g. `Abandoned Vehicle`.
+            data_tests:
+              - not_null
+          - name: service_code
+            description: Short code for the request type.
+          - name: agency_responsible
+            description: City department the request was routed to.
+          - name: requested_datetime
+            description: When the request was opened (UTC string).
+            data_tests:
+              - not_null
+          - name: updated_datetime
+            description: Last update (unused).
+          - name: expected_datetime
+            description: City's target date (unused).
+          - name: closed_datetime
+            description: When the request was closed (UTC string); NULL if still open.
+          - name: zipcode
+            description: ZIP code as reported.
+          - name: lat
+            description: Latitude (WGS84). Some records carry 0 or out-of-city values.
+          - name: lon
+            description: Longitude (WGS84).
+
+      - name: council_districts
+        description: 2024 City Council district boundaries (City of Philadelphia ArcGIS).
+        config:
+          meta:
+            external_location: "ST_Read('{{ env_var('PHILLY311_RAW_DIR', '../data/raw') }}/council_districts_2024.geojson')"
+        columns:
+          - name: district
+            description: Council district number (stored as text in the GeoJSON).
+            data_tests:
+              - not_null
+          - name: geom
+            description: District polygon.
+
+      - name: census_tracts
+        description: 2020 census tract boundaries (City of Philadelphia ArcGIS).
+        config:
+          meta:
+            external_location: "ST_Read('{{ env_var('PHILLY311_RAW_DIR', '../data/raw') }}/census_tracts_2020.geojson')"
+        columns:
+          - name: GEOID
+            description: 11-digit state + county + tract code.
+            data_tests:
+              - not_null
+              - unique
+          - name: geom
+            description: Tract polygon.
+
+      - name: tract_income
+        description: >
+          ACS 5-year median household income (B19013) and population (B01003) by
+          tract, via Census Reporter. Suppressed estimates use negative sentinels
+          such as -666666666.
+        config:
+          meta:
+            # `template` formatting so the braces in the DuckDB struct literal
+            # below are not treated as Python format fields.
+            formatter: template
+            external_location: "read_csv('{{ env_var('PHILLY311_RAW_DIR', '../data/raw') }}/tract_income.csv', types = {'geoid': 'VARCHAR'})"
+        columns:
+          - name: geoid
+            description: 11-digit tract code.
+            data_tests:
+              - not_null
+              - unique
+          - name: median_hh_income
+            description: Median household income estimate (USD), or a negative sentinel.
+          - name: median_hh_income_moe
+            description: Margin of error for the estimate.
+          - name: population
+            description: Total population estimate.
+          - name: acs_release
+            description: ACS release ID, e.g. `acs2024_5yr`.
