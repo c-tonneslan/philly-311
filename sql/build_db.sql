@@ -1,4 +1,6 @@
--- Build data/philly311.duckdb from the raw files written by ingest/ingest.py.
+-- LEGACY reference build. The dashboard now comes from the dbt project in
+-- dbt/, which reproduces this file's output exactly (checked by
+-- ingest/parity.py in CI). Kept so that check has something to compare to.
 -- Run from the repo root:  python ingest/build_db.py   (or the duckdb CLI)
 
 INSTALL spatial;
@@ -80,9 +82,11 @@ flagged AS (
         coalesce(status_notes = 'Duplicate Request', FALSE)          AS noted_duplicate,
         -- "Apparent duplicate": same request type at the same spot
         -- (coordinates rounded to ~10 m) within 7 days of an earlier request.
+        -- service_request_id breaks ties between same-second requests so the
+        -- flag lands on the same row every run.
         lat IS NOT NULL AND requested_at - lag(requested_at) OVER (
             PARTITION BY service_name, round(lat, 4), round(lon, 4)
-            ORDER BY requested_at
+            ORDER BY requested_at, service_request_id
         ) <= INTERVAL 7 DAY                                          AS apparent_duplicate
     FROM base
 ),
